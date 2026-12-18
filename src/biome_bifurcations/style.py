@@ -3,10 +3,10 @@
 
 """Shared figure style: the locked palette, the document fonts, print sizes, and saving.
 
-Every figure is drawn through this module, so all of them share one look. LuaLaTeX sets all text through matplotlib's PGF backend in the
-document's own fonts (Lato for text, Lete Sans Math for math), loaded from assets/fonts so that a
-build does not depend on installed fonts. Figures are drawn at their final printed size, which the
-document must not scale.
+Every figure is drawn through this module, so all of them share one look. LuaLaTeX sets all text
+through matplotlib's PGF backend in the document's own fonts (Lato for text, Lete Sans Math for
+math), loaded from assets/fonts so that a build does not depend on installed fonts. Figures are
+drawn at their final printed size, which the document must not scale.
 """
 
 import tomllib
