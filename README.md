@@ -2,6 +2,12 @@
 
 A minimal model of tropical vegetation from desert to forest along rainfall, with the report and the talk built from it, "Why the same rain can grow grassland or forest" (EH-605 Modeling Earth System and Sustainability, IIT Gandhinagar, Fall 2026). Four quantities interact: surface water, soil water, grass, and trees. From a handful of physical facts, the model produces desert tipping, self-organized patterns, savannas held open by fire, the switch of tree shade from helping to hurting grass, and the jump between savanna and forest. Every figure and number in the report and the talk comes from this code.
 
+Read the [report](report/report.pdf) or the [slides of the talk](slides/slides.pdf).
+
+![Tree cover along rainfall, from desert through open woodland, grassland, and savanna to forest](assets/preview.png)
+
+*Tree cover along rainfall. The land jumps at different rains going up and down, so two states are possible at 180 to 220 and 820 to 1,540 mm a year. Fire keeps every tree out from 360 to 580 mm.*
+
 ## Model
 
 The model follows one patch of land under yearly rain $`p`$. Its surface water $`O`$, soil water $`w`$, grass $`G`$, and trees $`T`$ change as
@@ -55,12 +61,13 @@ Tests cover the physics (water budget, exact derivatives, analytic thresholds, s
 - `src/biome_bifurcations/figures/`: one module per figure
 - `src/biome_bifurcations/parallel.py`: independent runs across all cores
 - `tests/`: checks of physics, numerics, and results
-- `report/`, `slides/`: the Typst report and talk
+- `report/`, `slides/`: the Typst report and talk, with their final PDFs
 - `typst/`: the documents' shared style, the slide design (`deck.typ`), the model diagram, and the explanatory pictures
 - `data/`: field data with provenance
 - `assets/fonts/`: fonts used by all outputs
 - `assets/palette.toml`: the locked figure palette, shared by Python and Typst
+- `assets/preview.png`: the figure at the top of this page, from the final build
 
 ## License
 
-The code is MIT licensed (`LICENSE`). The fonts keep the SIL Open Font License (`assets/fonts/OFL.txt`), and the data keep the terms of their source (`data/README.md`).
+The code is MIT licensed (`LICENSE`). The report, the slides, and their figures are licensed under CC BY 4.0 (`LICENSE-CC-BY`). The fonts keep the SIL Open Font License (`assets/fonts/OFL.txt`), and the data keep the terms of their source (`data/README.md`).

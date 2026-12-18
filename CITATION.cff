@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: If you use this work, please cite it as below.
+type: software
+title: Why the same rain can grow grassland or forest
+abstract: >-
+  A minimal model of tropical vegetation from desert to forest along rainfall, with the report and
+  the talk built from it. From a handful of physical facts, the model produces desert tipping,
+  self-organized patterns, savannas held open by fire, and the jump between savanna and forest.
+authors:
+  - family-names: Lodha
+    given-names: Devansh
+    affiliation: Indian Institute of Technology Gandhinagar
+version: 1.0.0
+date-released: "2026-12-18"
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: https://github.com/devansh-lodha/biome-bifurcations
+keywords:
+  - ecology
+  - savanna
+  - bifurcation
+  - tipping points
+  - pattern formation
