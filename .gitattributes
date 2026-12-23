@@ -1,0 +1,2 @@
+# Check every file out exactly as committed. The field data are verified byte by byte.
+* -text
