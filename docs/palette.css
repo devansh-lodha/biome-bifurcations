@@ -1,0 +1,50 @@
+/* Written by `uv run biome web` from assets/palette.toml. */
+:root {
+  --water-wash: #e3f0fe;
+  --water-mark: #4790d8;
+  --water-ink: #16558c;
+  --grass-wash: #f0f4ce;
+  --grass-mark: #959a17;
+  --grass-ink: #575a04;
+  --trees-wash: #d8f7ec;
+  --trees-mark: #088871;
+  --trees-ink: #015e4a;
+  --fire-wash: #feeadf;
+  --fire-mark: #c43008;
+  --fire-ink: #962905;
+  --soil-wash: #fbecdb;
+  --soil-mark: #987a59;
+  --soil-ink: #60472f;
+  --neutral-text: #2b2a28;
+  --neutral-label: #5f5e5a;
+  --neutral-axis: #8c8a85;
+  --neutral-data: #b9b6ae;
+  --neutral-hairline: #d9d7d0;
+  --neutral-paper: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --water-wash: #16558c;
+    --water-mark: #4790d8;
+    --water-ink: #e3f0fe;
+    --grass-wash: #575a04;
+    --grass-mark: #959a17;
+    --grass-ink: #f0f4ce;
+    --trees-wash: #015e4a;
+    --trees-mark: #088871;
+    --trees-ink: #d8f7ec;
+    --fire-wash: #962905;
+    --fire-mark: #c43008;
+    --fire-ink: #feeadf;
+    --soil-wash: #60472f;
+    --soil-mark: #987a59;
+    --soil-ink: #fbecdb;
+    --neutral-text: #d9d7d0;
+    --neutral-label: #b9b6ae;
+    --neutral-axis: #8c8a85;
+    --neutral-data: #5f5e5a;
+    --neutral-hairline: #5f5e5a;
+    --neutral-paper: #2b2a28;
+  }
+}

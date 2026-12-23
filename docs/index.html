@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why the same rain can grow grassland or forest</title>
+  <meta name="description" content="Change the rain and watch the land settle, from desert to forest and back by another way.">
+  <meta name="author" content="Devansh Lodha">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://devansh-lodha.github.io/biome-bifurcations/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://devansh-lodha.github.io/biome-bifurcations/">
+  <meta property="og:title" content="Why the same rain can grow grassland or forest">
+  <meta property="og:description" content="Change the rain and watch the land settle, from desert to forest and back by another way.">
+  <meta property="og:image" content="https://devansh-lodha.github.io/biome-bifurcations/card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Savanna and forest side by side on the same ground, under the project's title">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/Lato-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="palette.css">
+  <link rel="stylesheet" href="page.css">
+  <script type="module" src="page.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Why the same rain can&nbsp;grow grassland or&nbsp;forest</h1>
+    <p>A simple model of water, light, and fire</p>
+    <nav>
+      <a href="report.pdf">Report</a>
+      <a href="slides.pdf">Slides</a>
+      <a href="https://github.com/devansh-lodha/biome-bifurcations">Code</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="explorer" aria-label="The land under changing rain">
+      <p class="pill water"><output id="amount" for="rain">1,100</output>&nbsp;mm of rain a year</p>
+      <svg id="land" role="img" aria-label="The land in cross-section"></svg>
+      <p id="state" aria-live="polite"><span id="name" class="pill">savanna</span> <span id="why"></span></p>
+      <div id="graph">
+        <svg id="chart" role="img" aria-label="Tree cover along rainfall. Between savanna and forest, and at the desert's edge, it jumps at one rain going up and at another coming down."></svg>
+        <input id="rain" type="range" min="50" max="2000" step="10" value="1100" aria-label="Rain in millimeters a year">
+      </div>
+    </section>
+    <noscript>
+      <img src="pictures/hero-light.svg" alt="Under the same 1,100 mm of rain a year, a savanna kept open by fire beside a forest kept closed by shade">
+    </noscript>
+
+    <section class="words">
+      <p>Raise the rain past 1,540 mm a year, then bring it back to 1,100. The savanna you started with is now a forest, under the same rain. <button id="play" type="button">Show me</button></p>
+      <p>Each land keeps itself going. In the savanna, thick grass carries fire, fire kills young trees, and with few trees to shade it the grass stays thick. In the forest, deep shade keeps the grass too thin to burn, and without fire young trees fill every gap. So between 820 and 1,540&nbsp;mm a year the rain does not settle which one you see. The past does.</p>
+      <p>The desert's edge remembers too. Bare ground sheds most of its rain, so nothing takes hold until about 220&nbsp;mm a year. Plants open the soil and let the rain in, so once they stand they last down to about 180.</p>
+      <p>What you see is where a model of four equations settles at each rainfall. The crowns cover as much ground as the model's trees, the grass grows as high as the model's grass, and flames show where its fire spreads. The <a href="report.pdf">report</a> builds the model one fact at a time and says where it goes wrong.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Devansh Lodha, IIT Gandhinagar, 2026</p>
+  </footer>
+</body>
+</html>

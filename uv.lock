@@ -10,6 +10,7 @@ dependencies = [
     { name = "contourpy" },
     { name = "matplotlib" },
     { name = "numpy" },
+    { name = "pillow" },
     { name = "scipy" },
 ]
 
@@ -27,6 +28,7 @@ requires-dist = [
     { name = "contourpy", specifier = ">=1.4.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "numpy", specifier = ">=2.5.4" },
+    { name = "pillow", specifier = ">=13.0.0" },
     { name = "scipy", specifier = ">=1.18.1" },
 ]
 

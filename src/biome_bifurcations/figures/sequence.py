@@ -57,14 +57,18 @@ LABELS = (  # (rain mm/yr, tree cover %, text, alignment, vertical alignment): b
 
 
 @cache
-def sweeps() -> Array:
-    """Tree cover (percent) along rising and falling rainfall."""
+def states() -> Array:
+    """Where the model settles along rising and falling rainfall: sweep, rainfall, (O, w, G, T)."""
 
     def compute() -> Array:
-        up, down = up_and_down(RAINS / scale(), np.zeros(4), FOREST, PRM)
-        return 100 * np.array([cover(up[:, 3], PRM), cover(down[:, 3], PRM)])
+        return np.array(up_and_down(RAINS / scale(), np.zeros(4), FOREST, PRM))
 
-    return stored("sequence", (RAINS, FOREST, PRM, scale()), compute, SWEEP_CODE)
+    return stored("states", (RAINS, FOREST, PRM, scale()), compute, SWEEP_CODE)
+
+
+def sweeps() -> Array:
+    """Tree cover (percent) along rising and falling rainfall."""
+    return 100 * np.asarray(cover(states()[..., 3], PRM))
 
 
 def tips() -> tuple[list[Jump], list[Jump]]:

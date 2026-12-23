@@ -1,0 +1,162 @@
+/* The page's layout. Colors come only from palette.css, which `uv run biome web` writes. */
+
+@font-face {
+  font-family: Lato;
+  src: url("fonts/Lato-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Lato;
+  font-weight: bold;
+  src: url("fonts/Lato-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --thumb: 26px; /* the slider's handle */
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  padding: clamp(28px, 5vw, 56px) 20px 40px;
+  background: var(--neutral-paper);
+  color: var(--neutral-text);
+  font: 18px/1.6 Lato, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+a { color: var(--water-ink); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--water-mark); outline-offset: 3px; border-radius: 4px; }
+
+header { text-align: center; }
+/* On the narrowest phones both shrink with the screen, so the title keeps two lines and the
+   subtitle one. */
+h1 { font-size: clamp(min(28px, 7vw), 4.4vw, 42px); line-height: 1.2; text-wrap: balance; }
+header p { margin-top: 10px; color: var(--neutral-label); font-size: min(20px, 5.2vw); }
+nav { display: flex; justify-content: center; gap: 28px; margin-top: 14px; }
+
+.explorer { max-width: 960px; margin: clamp(24px, 4vw, 40px) auto 0; text-align: center; }
+
+.pill {
+  display: inline-block;
+  padding: 0.22em 0.85em;
+  border-radius: 2em;
+  background: var(--wash);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.water { --wash: var(--water-wash); --ink: var(--water-ink); }
+.grass { --wash: var(--grass-wash); --ink: var(--grass-ink); }
+.trees { --wash: var(--trees-wash); --ink: var(--trees-ink); }
+.fire { --wash: var(--fire-wash); --ink: var(--fire-ink); }
+.soil { --wash: var(--soil-wash); --ink: var(--soil-ink); }
+
+/* On a narrow screen the land keeps its height and shows its middle. */
+#land { display: block; width: 100%; height: clamp(250px, 37vw, 355px); margin-top: 6px; border-radius: 0 0 10px 10px; }
+
+#state { margin-top: 14px; }
+#why { margin-left: 0.4em; }
+/* Where the longest description no longer fits beside its name, every one goes below it, with
+   room for the longest, so nothing further down moves. */
+@media (max-width: 940px) {
+  #state { min-height: 5.4em; }
+  #why { display: block; margin: 0.4em 0 0; line-height: 1.45; text-wrap: balance; }
+}
+@media (max-width: 420px) { #state { min-height: 6.8em; } }
+
+#graph { position: relative; margin-top: 20px; }
+#chart { display: block; width: 100%; height: 274px; overflow: visible; }
+#chart text { fill: var(--neutral-label); font-size: 15px; }
+#chart .axis { stroke: var(--neutral-axis); stroke-width: 1; fill: none; }
+#chart .curve { stroke: var(--trees-mark); stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#chart .jump { stroke: var(--neutral-label); stroke-width: 1.4; }
+#chart .head { fill: var(--neutral-label); }
+#chart .thread { stroke: var(--water-mark); stroke-width: 1.4; }
+#chart .here { fill: var(--trees-ink); stroke: var(--neutral-paper); stroke-width: 3; }
+#chart .other { fill: var(--neutral-paper); stroke: var(--trees-mark); stroke-width: 2; }
+
+/* The slider lies on the rainfall axis, so its handle is always under the point on the curve. */
+#rain {
+  position: absolute;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: grab;
+  appearance: none;
+  touch-action: pan-y;
+}
+#rain:active { cursor: grabbing; }
+#rain::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: var(--water-mark); }
+#rain::-moz-range-track { height: 3px; border-radius: 3px; background: var(--water-mark); }
+#rain::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((3px - var(--thumb)) / 2);
+  border: 4px solid var(--neutral-paper);
+  border-radius: 50%;
+  background: var(--water-mark);
+  box-shadow: 0 0 0 1.5px var(--water-mark);
+  appearance: none;
+}
+#rain::-moz-range-thumb {
+  width: calc(var(--thumb) - 8px);
+  height: calc(var(--thumb) - 8px);
+  border: 4px solid var(--neutral-paper);
+  border-radius: 50%;
+  background: var(--water-mark);
+  box-shadow: 0 0 0 1.5px var(--water-mark);
+}
+/* Reached with the keyboard, the handle itself gets the ring, clear of the numbers below. */
+#rain:focus-visible { outline: none; }
+#rain:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px var(--water-mark); }
+#rain:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px var(--water-mark); }
+
+.words { max-width: 640px; margin: 36px auto 0; }
+.words p + p { margin-top: 1em; }
+
+button {
+  padding: 0.1em 0.8em 0.16em;
+  border: 0;
+  border-radius: 2em;
+  background: var(--water-ink);
+  color: var(--water-wash);
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { background: var(--water-mark); color: var(--neutral-paper); }
+
+@media (scripting: none) { .explorer { display: none; } }
+noscript img { display: block; width: 100%; max-width: 960px; margin: 24px auto; }
+footer { margin-top: 48px; color: var(--neutral-label); text-align: center; font-size: 16px; }
+
+/* The land's own colors and motion. */
+#land .front { fill: var(--trees-mark); }
+#land .back { fill: var(--trees-wash); }
+#land .tufts { fill: var(--grass-mark); }
+#land .haze { fill: var(--grass-wash); }
+#land .ground { fill: var(--soil-wash); }
+#land .surface { stroke: var(--soil-mark); stroke-width: 3; }
+#land .glow { fill: var(--fire-wash); }
+#land .flame { fill: var(--fire-mark); }
+#land .drop { stroke: var(--water-mark); stroke-width: 3; stroke-linecap: round; }
+#land .dry { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #land .drop { animation: fall 1.5s linear infinite; }
+  #land .lick { animation: lick 0.9s ease-in-out infinite alternate; }
+}
+
+@keyframes fall {
+  from { transform: translate(8px, -30px); opacity: 0; }
+  30%, 70% { opacity: 1; }
+  to { transform: translate(-8px, 30px); opacity: 0; }
+}
+
+@keyframes lick {
+  from { transform: scaleY(0.88) skewX(3deg); }
+  to { transform: scaleY(1.04) skewX(-3deg); }
+}

@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from biome_bifurcations import style
+from biome_bifurcations import style, web
 from biome_bifurcations.analysis import (
     features,
     grass_alone,
@@ -177,7 +177,7 @@ def stage_figures(build: Path, *, overwrite: bool = False) -> Path:
     return out
 
 
-def _compile(source: Path, target: Path, build: Path) -> None:
+def _compile(source: Path, target: Path, build: Path, *options: str) -> None:
     """Compile one Typst document with the repository's fonts and a project-local package cache."""
     typst = shutil.which("typst")
     if typst is None:
@@ -195,10 +195,16 @@ def _compile(source: Path, target: Path, build: Path) -> None:
         str(ROOT / "cache" / "typst"),
         "--input",
         f"build=/{build.resolve().relative_to(ROOT).as_posix()}",
+        *options,
         str(source),
         str(target),
     ]
     subprocess.run(command, check=True)  # noqa: S603 (fixed command, paths from the repository)
+
+
+def _digest(path: Path) -> str:
+    """Hash of a file a stage depends on."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def stage_documents(build: Path, *, overwrite: bool = False) -> Path:
@@ -206,7 +212,7 @@ def stage_documents(build: Path, *, overwrite: bool = False) -> Path:
     out = build / "documents.json"
     inputs = [*DOCUMENTS, *sorted((ROOT / "typst").glob("*.typ")), build / "numbers.json"]
     inputs += sorted((build / "figures").rglob("*.pdf"))
-    stamp = fingerprint(*(hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs))
+    stamp = fingerprint(*map(_digest, inputs))
     if is_done(out, stamp) and not overwrite:
         log.info("documents are up to date, skipping (%s)", out)
         return out
@@ -220,7 +226,53 @@ def stage_documents(build: Path, *, overwrite: bool = False) -> Path:
     return out
 
 
-STAGES = {"numbers": stage_numbers, "figures": stage_figures, "documents": stage_documents}
+def stage_web(build: Path, *, overwrite: bool = False) -> Path:
+    """The README's pictures and the web page's data, as docs/ keeps them.
+
+    Python draws the land, Typst adds the words, and each picture is then written twice, for a
+    light page and for a dark one.
+    """
+    out = build / "web.json"
+    drawn, folder = build / "figures" / "web", build / "web"
+    inputs = [*sorted((ROOT / "typst").glob("*.typ")), build / "numbers.json"]
+    inputs += [build / "figures" / "slides" / f"{name}.pdf" for name in web.FIGURES]
+    stamp = fingerprint(*map(_digest, inputs))
+    if is_done(out, stamp) and not overwrite:
+        log.info("web pictures are up to date, skipping (%s)", out)
+        return out
+    drawn.mkdir(parents=True, exist_ok=True)
+    (folder / "pictures").mkdir(parents=True, exist_ok=True)
+    (drawn / "land.svg").write_text(web.scene(), encoding="utf-8")
+    (drawn / "land-dry.svg").write_text(web.scene(rain=False), encoding="utf-8")
+    source = ROOT / "typst" / "web.typ"
+    for name in ("hero", "model", *web.FIGURES):
+        _compile(source, drawn / f"{name}.svg", build, "--input", f"picture={name}")
+        light = web.flat((drawn / f"{name}.svg").read_text(encoding="utf-8"))
+        for theme, picture in (("light", light), ("dark", web.night(light))):
+            path = folder / "pictures" / f"{name}-{theme}.svg"
+            path.write_text(picture, encoding="utf-8")
+        log.info("drew %s for light and dark pages", name)
+    _compile(source, folder / "card.png", build, "--ppi", "144", "--input", "picture=card")
+    web.film(folder / "pictures" / "patterns.webp", folder / "pictures" / "patterns-still.webp")
+    texts = {
+        "icon.svg": web.icon(),
+        "land.json": web.page_land(),
+        "palette.css": web.palette_css(),
+        "sites.geojson": web.field_sites(),
+    }
+    for name, text in texts.items():
+        (folder / name).write_text(text, encoding="utf-8")
+    files = sorted(p.relative_to(build).as_posix() for p in folder.rglob("*") if p.is_file())
+    write_json(out, {"fingerprint": stamp, "files": files})
+    return out
+
+
+STAGES = {
+    "numbers": stage_numbers,
+    "figures": stage_figures,
+    "documents": stage_documents,
+    "web": stage_web,
+}
 
 
 def main(argv: Sequence[str] | None = None) -> None:

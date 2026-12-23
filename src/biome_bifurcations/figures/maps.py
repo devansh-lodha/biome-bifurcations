@@ -10,6 +10,9 @@ settle, though single spots and stripes still drift slowly (run twice as long, t
 the same). As rainfall rises, spots give way to a maze and then to gaps. The bar is 200 units of
 length, where one unit is about how far plants spread by seed in one unit of time; the square is
 1100 units across.
+
+Each run is kept as a film, a frame every FRAME units of time, which the README shows. The maps are
+its last frames.
 """
 
 from functools import cache
@@ -34,6 +37,7 @@ RAINS = (183.0, 190.0, 198.0)  # mm/yr
 KINDS = ("spots", "a maze", "gaps")  # the pattern each rainfall forms
 GRID = Grid(length=1100.0, n=128, dims=2, dt=0.05)  # about five pattern spacings across
 DURATION = 30000.0  # the kind of pattern is set by 20000; spots drift slowly after
+FRAME = 250.0  # time between two frames of the film
 NOISE, SEED = 0.01, 1
 SCALE_BAR = 200.0  # length of the scale bar, in units of seed spreading
 
@@ -44,19 +48,29 @@ def _vegetated(rain: float) -> State:
 
 
 def _simulate(rain: float) -> Array:
-    """Grass after DURATION, from the uniform state with slight unevenness."""
+    """Grass every FRAME until DURATION, from the uniform state with slight unevenness."""
     state = _vegetated(rain)
-    return run(seeded(state.vector, GRID, NOISE, SEED), state.p, PRM, GRID, DURATION)[2]
+    y = seeded(state.vector, GRID, NOISE, SEED)
+    frames = [y[2]]
+    for _ in range(round(DURATION / FRAME)):
+        y = run(y, state.p, PRM, GRID, FRAME)
+        frames.append(y[2])
+    return np.array(frames)
 
 
 @cache
-def _maps() -> Array:
-    """The three grass maps, simulated in parallel once and then kept."""
+def film() -> Array:
+    """The three runs, frame by frame, simulated in parallel once and then kept."""
 
     def simulate() -> Array:
         return np.array(parallel_map(_simulate, list(RAINS)))
 
-    return stored("maps", (RAINS, GRID, DURATION, NOISE, SEED, scale()), simulate, MAPS_CODE)
+    return stored("film", (RAINS, GRID, DURATION, FRAME, NOISE, SEED, scale()), simulate, MAPS_CODE)
+
+
+def _maps() -> Array:
+    """The three grass maps, where each film ends."""
+    return film()[:, -1]
 
 
 def draw(medium: style.Medium) -> Figure:

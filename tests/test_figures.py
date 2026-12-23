@@ -11,27 +11,12 @@ import numpy as np
 import pytest
 
 from biome_bifurcations import cli, model, style
-from biome_bifurcations.figures import FIGURES, common, greening, maps
+from biome_bifurcations.figures import FIGURES, common
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from matplotlib.figure import Figure
-
-
-@pytest.fixture
-def quick_runs(monkeypatch: pytest.MonkeyPatch, quick_trees: None) -> None:  # noqa: ARG001
-    """Small stand-ins for the long runs, so drawing a figure needs no long simulation.
-
-    The sweeps jump where the real ones do, so every arrow, window, and label gets drawn.
-    """
-    rng = np.random.default_rng(0)
-    monkeypatch.setattr(maps, "_maps", lambda: rng.uniform(0.0, 0.15, (len(maps.RAINS), 8, 8)))
-    rains = greening.RAINS
-    jumps = [np.where(rains < r, 0.0, 0.2) for r in (290.0, 226.0)]  # with the loop
-    smooth = [np.clip((rains - 290.0) / 2000.0, 0.0, None)] * 2  # without it, both ways
-    grass = np.array(jumps + smooth)
-    monkeypatch.setattr(greening, "sweeps", lambda: grass)
 
 
 @pytest.mark.usefixtures("quick_runs")
