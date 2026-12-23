@@ -816,8 +816,8 @@ trees need, and open woodland vanishes, as forest grows from about
 #rain(switched("tree seedlings need light").forest.at(0)) millimeters, where the full model has
 bare desert. Take away fire, and the savanna vanishes, as forest takes over from about
 #rain(switched("fire spreads through grass").forest.at(0)) millimeters. Let surface water spread
-no faster than seeds, and the patterns vanish. Each fact is needed for at least one feature of the
-results.
+no faster than seeds, and the patterns vanish. Every fact but the deep water is needed for at least
+one feature.
 
 == How much the constants matter <sec:robust>
 

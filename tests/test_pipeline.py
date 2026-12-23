@@ -179,6 +179,18 @@ def test_every_mechanism_changes_the_gradient(
         assert row.lost or moved, row.mechanism
 
 
+def test_every_fact_but_deep_water_is_needed_for_a_feature(
+    switched: tuple[dict[str, tuple[float, float]], dict[str, Mechanism]],
+) -> None:
+    """Without deep water every feature survives, but without any other fact at least one is lost.
+
+    The report says so, so this holds its words to the model.
+    """
+    _, rows = switched
+    assert len(rows) == 7
+    assert [name for name, row in rows.items() if not row.lost] == ["only trees reach deep water"]
+
+
 def test_two_facts_mostly_move_the_sequence(
     switched: tuple[dict[str, tuple[float, float]], dict[str, Mechanism]],
 ) -> None:

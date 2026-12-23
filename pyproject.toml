@@ -1,6 +1,6 @@
 [project]
 name = "biome-bifurcations"
-version = "1.1.0"
+version = "1.1.1"
 description = "A minimal water-grass-tree-fire model of tropical biomes from desert to forest along rainfall"
 readme = "README.md"
 license = "MIT"
