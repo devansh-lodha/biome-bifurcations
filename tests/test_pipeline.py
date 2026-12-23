@@ -82,6 +82,7 @@ def test_ceiling_rises_with_rain(scale: float) -> None:
     assert cover[-1] < 1.0
 
 
+@pytest.mark.usefixtures("quick_trees")
 def test_stage_writes_once_then_skips(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
     """A finished artifact is reused; new inputs or --overwrite recompute it."""
     caplog.set_level("INFO")
@@ -89,6 +90,8 @@ def test_stage_writes_once_then_skips(tmp_path: Path, caplog: pytest.LogCaptureF
     numbers = json.loads(out.read_text(encoding="utf-8"))
     assert numbers["landmarks"]["forest_only_from_mm"] == 1700.0
     assert numbers["data"]["sites"] == 854
+    assert numbers["experiment"]["rising_jumps_mm"] == [[222.0, 224.0], [1534.0, 1536.0]]
+    assert numbers["experiment"]["falling_jumps_mm"] == [[816.0, 814.0], [182.0, 180.0]]
     stage_numbers(tmp_path, rain=COARSE)
     assert "skipping" in caplog.text
     caplog.clear()

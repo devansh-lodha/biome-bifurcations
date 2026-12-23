@@ -29,7 +29,7 @@ def draw(medium: style.Medium) -> Figure:
     ax.text(
         greening.RAINS[-1],
         float(up[-1]) + 0.012,
-        "rain rising or falling: the same path",
+        "the same path, rain rising or falling",
         ha="right",
         va="bottom",
         color=style.NEUTRAL.label,

@@ -23,6 +23,8 @@ from biome_bifurcations.figures.common import (
     COVER_LABEL,
     PRM,
     SWEEP_CODE,
+    Jump,
+    jumps,
     lines,
     rain_axis,
     scale,
@@ -43,12 +45,13 @@ RAINS = np.arange(50.0, 2501.0, 2.0)  # mm/yr, visited in 2 mm steps
 FOREST = np.array([0.0, 0.0, 0.05, 0.3])  # little grass, many trees: where the fall starts
 JUMP = 10.0  # least change of tree cover (percent) between neighboring rainfalls that is a jump
 SHOWN = 2000.0  # mm/yr: the axis ends here; above 1,540 only forest remains, and it changes little
+NAMES_AT = 107.0  # percent: the baseline of names above the plot, clear of the shading
 LABELS = (  # (rain mm/yr, tree cover %, text, alignment, vertical alignment): beside the stretch
     # they name, and clear of every line at slide size too, where text is larger against the plot
-    (0.0, 36.0, "desert", "left", "bottom"),  # above the bare stretch, clear of the jump arrows
-    (290.0, 53.0, "open woodland", "center", "bottom"),  # over the hump, above "desert"
-    (490.0, 20.0, "grassland", "center", "bottom"),  # over the bare stretch, between two slopes
-    (1180.0, 20.0, "savanna", "center", "bottom"),  # under the rising savanna
+    (0.0, 36.0, "desert", "left", "baseline"),  # above the bare stretch, clear of the jump arrows
+    (290.0, 53.0, "open woodland", "center", "baseline"),  # over the hump, above "desert"
+    (490.0, 20.0, "grassland", "center", "baseline"),  # over the bare stretch, between two slopes
+    (1180.0, 20.0, "savanna", "center", "baseline"),  # under the rising savanna
     (SHOWN - 20.0, 80.0, "forest", "right", "top"),  # under the forest
 )
 
@@ -64,6 +67,12 @@ def sweeps() -> Array:
     return stored("sequence", (RAINS, FOREST, PRM, scale()), compute, SWEEP_CODE)
 
 
+def tips() -> tuple[list[Jump], list[Jump]]:
+    """Where tree cover jumps while rainfall rises, and while it falls."""
+    up, down = sweeps()
+    return jumps((RAINS, up), JUMP), jumps((RAINS[::-1], down[::-1]), JUMP)
+
+
 WINDOWS = ("bare or green", "savanna or forest")  # the two states possible in each window
 TREELESS_COVER = 0.5  # percent: less tree cover than this counts as none
 WOODLAND_END = 1000.0  # mm/yr: the open woodland and the grassland after it both lie below this
@@ -77,7 +86,7 @@ def _both_ways(
     draw_sweep = swept if arrows else lines
     rising = draw_sweep(ax, (RAINS, up), medium, style.TREES.mark, JUMP)
     falling = draw_sweep(ax, (RAINS[::-1], down[::-1]), medium, style.TREES.mark, JUMP)
-    return sorted(x for x, _, _ in rising), sorted(x for x, _, _ in falling)
+    return sorted(tip.after for tip in rising), sorted(tip.after for tip in falling)
 
 
 def _cover_axes(ax: Axes, top: float = 104.0) -> None:
@@ -120,10 +129,10 @@ def draw_windows(medium: style.Medium) -> Figure:
         ax.fill_between([low, high], -2.0, 100.0, color=wash, lw=0, zorder=0)
         ax.text(
             (low + high) / 2,
-            104,
+            NAMES_AT,
             name,
             ha="center",
-            va="bottom",
+            va="baseline",
             color=style.NEUTRAL.label,
             fontsize=medium.small,
         )
@@ -146,10 +155,10 @@ def draw_versus(medium: style.Medium) -> Figure:
         ax.fill_between([low, high], -2.0, 100.0, color=style.GRASS.wash, lw=0, zorder=0)
         ax.text(
             (low + high) / 2,
-            104,
+            NAMES_AT,
             "no trees in the model",
             ha="center",
-            va="bottom",
+            va="baseline",
             color=style.NEUTRAL.label,
             fontsize=medium.small,
         )
@@ -161,6 +170,15 @@ def draw_versus(medium: style.Medium) -> Figure:
         ha="right",
         va="top",
         color=style.TREES.ink,
+        fontsize=medium.small,
+    )
+    ax.text(  # just past the wettest site, under the savanna
+        float(data.rain.max()) + 45.0,
+        10.0,
+        "field sites",
+        ha="left",
+        va="center",
+        color=style.NEUTRAL.label,
         fontsize=medium.small,
     )
     _cover_axes(ax, top=118.0)

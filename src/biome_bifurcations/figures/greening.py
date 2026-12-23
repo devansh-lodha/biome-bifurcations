@@ -74,10 +74,10 @@ def draw(medium: style.Medium) -> Figure:
     # Each sweep jumps once: name the direction of rainfall beside its arrow, on the side where
     # no curve passes: right of the rising jump, below the thick grass; left of the falling one.
     labels = ((rising[0], "rain rising", "left", 0.55), (falling[0], "rain falling", "right", 0.45))
-    for (x, start, end), text, ha, along in labels:
+    for tip, text, ha, along in labels:
         ax.text(
-            x + (6.0 if ha == "left" else -6.0),
-            start + along * (end - start),
+            tip.after + (6.0 if ha == "left" else -6.0),
+            tip.start + along * (tip.end - tip.start),
             text,
             ha=ha,
             va="center",

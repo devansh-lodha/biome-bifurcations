@@ -37,9 +37,19 @@ from biome_bifurcations.analysis import (
 )
 from biome_bifurcations.data import DATA, fit_ceiling, load_sites
 from biome_bifurcations.data import spread as data_spread
-from biome_bifurcations.figures import FIGURES, growth, maps, outcomes, spread
+from biome_bifurcations.figures import (
+    FIGURES,
+    balance,
+    greening,
+    growth,
+    maps,
+    outcomes,
+    sequence,
+    spread,
+)
 from biome_bifurcations.logs import setup_logging
 from biome_bifurcations.model import Params
+from biome_bifurcations.settle import SEED
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -99,6 +109,7 @@ def stage_numbers(build: Path, *, overwrite: bool = False, rain: Array = RAIN) -
     sites = load_sites(DATA)
     fit = fit_ceiling(sites)
     waves = [w for pt in points for w in pt.wavelengths.values()]
+    rising, falling = sequence.tips()
     numbers: dict[str, object] = {
         "fingerprint": stamp,
         "parameters": asdict(prm),
@@ -119,11 +130,25 @@ def stage_numbers(build: Path, *, overwrite: bool = False, rain: Array = RAIN) -
         "pattern_wavelength": float(np.median(waves)) if waves else None,
         "examples": {  # the settings of the example runs the figures show
             "growth_rain_mm": growth.RAIN_MM,
+            "balance_rain_mm": list(balance.RAINS),
             "maps_rain_mm": list(maps.RAINS),
+            "maps_patches": maps.GRID.n,  # along each side
+            "maps_length": maps.GRID.length,
+            "maps_scale_bar": maps.SCALE_BAR,
+            "maps_unevenness_percent": 100.0 * maps.NOISE,
+            "maps_duration": maps.DURATION,
+            "maps_time_step": maps.GRID.dt,
             "outcomes_rain_mm": outcomes.RAIN_MM,
             "outcomes_start_cover_percent": list(outcomes.START_COVER),
             "outcomes_end_cover_percent": [float(c[-1]) for c in outcomes.runs()[1]],
         },
+        "experiment": {  # rain raised and lowered: its steps, its seeds, and its jumps
+            "steps_mm": [float(r[1] - r[0]) for r in (greening.RAINS, sequence.RAINS)],
+            "seed": SEED,
+            "rising_jumps_mm": [[tip.before, tip.after] for tip in rising],
+            "falling_jumps_mm": [[tip.before, tip.after] for tip in falling],
+        },
+        "scan_mm": [float(rain[0]), float(rain[-1])],  # where steady states are sought
         "features": features(prm, scale, rain),
         "mechanisms": [asdict(m) for m in mechanisms(prm, scale, rain)],
         "robustness": [asdict(v) for v in robustness(prm, scale, rain)],

@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from biome_bifurcations import cli, model, style
-from biome_bifurcations.figures import FIGURES, common, greening, maps, sequence
+from biome_bifurcations.figures import FIGURES, common, greening, maps
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -20,12 +20,10 @@ if TYPE_CHECKING:
 
 
 @pytest.fixture
-def quick_runs(monkeypatch: pytest.MonkeyPatch) -> None:
+def quick_runs(monkeypatch: pytest.MonkeyPatch, quick_trees: None) -> None:  # noqa: ARG001
     """Small stand-ins for the long runs, so drawing a figure needs no long simulation.
 
-    The sweeps jump where the real ones do: grass once each way; trees at the desert edge and
-    between savanna and forest, with fire-cleared grassland between. So every arrow, window, and
-    label gets drawn.
+    The sweeps jump where the real ones do, so every arrow, window, and label gets drawn.
     """
     rng = np.random.default_rng(0)
     monkeypatch.setattr(maps, "_maps", lambda: rng.uniform(0.0, 0.15, (len(maps.RAINS), 8, 8)))
@@ -34,18 +32,6 @@ def quick_runs(monkeypatch: pytest.MonkeyPatch) -> None:
     smooth = [np.clip((rains - 290.0) / 2000.0, 0.0, None)] * 2  # without it, both ways
     grass = np.array(jumps + smooth)
     monkeypatch.setattr(greening, "sweeps", lambda: grass)
-    rains = sequence.RAINS
-    # Tree cover (percent) at corners of each sweep; straight lines between, steep only at jumps.
-    rising = (
-        [50, 222, 223, 330, 360, 575, 700, 1535, 1536, 2500],
-        [0, 0, 30, 45, 0, 0, 20, 60, 90, 92],
-    )
-    falling = (
-        [50, 180, 181, 330, 360, 575, 700, 815, 816, 2500],
-        [0, 0, 28, 45, 0, 0, 20, 40, 78, 92],
-    )
-    trees = np.array([np.interp(rains, *corners) for corners in (rising, falling)])
-    monkeypatch.setattr(sequence, "sweeps", lambda: trees)
 
 
 @pytest.mark.usefixtures("quick_runs")
@@ -69,6 +55,14 @@ def test_slide_figure_fits_its_slide(name: str) -> None:
     plt.close(fig)
     assert width == pytest.approx(style.SLIDES.full) or width == pytest.approx(style.SLIDES.half)
     assert height <= style.MOST_ROOM * style.SLIDES.tallest + 1e-9
+
+
+def test_jumps_are_found_between_settled_runs() -> None:
+    """A jump is a large change between neighbors as visited, skipping runs that never settled."""
+    rain = np.array([5.0, 4.0, 3.0, 2.0, 1.0])
+    value = np.array([0.9, 0.8, np.nan, 0.1, 0.0])
+    assert common.jumps((rain, value), 0.5) == [common.Jump(4.0, 2.0, 0.8, 0.1)]
+    assert common.jumps((rain, value), 1.0) == []
 
 
 def test_costly_results_are_computed_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

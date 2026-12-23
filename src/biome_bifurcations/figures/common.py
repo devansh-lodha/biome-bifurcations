@@ -6,7 +6,7 @@
 import hashlib
 from functools import cache
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 import numpy as np
 
@@ -67,9 +67,39 @@ def jump(ax: Axes, x: float, start: float, end: float, medium: style.Medium) -> 
     )
 
 
+class Jump(NamedTuple):
+    """One jump of a sweep: the rainfalls on either side of it, and the values there."""
+
+    before: float  # rainfall (mm/yr) at the last step before the jump
+    after: float  # and at the first step after it
+    start: float  # the value jumped from
+    end: float  # and to
+
+
+def _settled(sweep: tuple[Array, Array]) -> tuple[Array, Array]:
+    """The sweep without runs still changing: those are no steady states."""
+    rain, value = sweep
+    kept = ~np.isnan(value)
+    return rain[kept], value[kept]
+
+
+def jumps(sweep: tuple[Array, Array], jump_size: float) -> list[Jump]:
+    """Where a sweep jumps, in the order rainfall was visited.
+
+    Args:
+        sweep: Rainfall (mm/yr) and the settled value there, in the order visited.
+        jump_size: Least change between neighboring rainfalls that counts as a jump.
+    """
+    rain, value = _settled(sweep)
+    last = np.nonzero(np.abs(np.diff(value)) > jump_size)[0]
+    return [
+        Jump(float(rain[i]), float(rain[i + 1]), float(value[i]), float(value[i + 1])) for i in last
+    ]
+
+
 def lines(
     ax: Axes, sweep: tuple[Array, Array], medium: style.Medium, color: str, jump_size: float
-) -> list[tuple[float, float, float]]:
+) -> list[Jump]:
     """A rainfall sweep as lines, broken where it jumps.
 
     Args:
@@ -80,28 +110,27 @@ def lines(
         jump_size: Least change between neighboring rainfalls that counts as a jump.
 
     Returns:
-        Each jump as (rainfall after the jump, value before, value after).
+        Each jump.
     """
-    rain, value = sweep
-    settled = ~np.isnan(value)  # a run still changing is no steady state: leave it out
-    rain, value = rain[settled], value[settled]
-    breaks = np.nonzero(np.abs(np.diff(value)) > jump_size)[0] + 1
+    rain, value = _settled(sweep)
+    found = jumps(sweep, jump_size)
+    breaks = [int(np.nonzero(rain == each.after)[0][0]) for each in found]
     for part in np.split(np.arange(len(rain)), breaks):
         ax.plot(rain[part], value[part], color=color, lw=medium.line)
-    return [(float(rain[i]), float(value[i - 1]), float(value[i])) for i in breaks]
+    return found
 
 
 def swept(
     ax: Axes, sweep: tuple[Array, Array], medium: style.Medium, color: str, jump_size: float
-) -> list[tuple[float, float, float]]:
+) -> list[Jump]:
     """A rainfall sweep as lines, broken where it jumps, with an arrow across each jump.
 
     Arguments and result as for `lines`.
     """
-    jumps = lines(ax, sweep, medium, color, jump_size)
-    for x, start, end in jumps:
-        jump(ax, x, start, end, medium)
-    return jumps
+    found = lines(ax, sweep, medium, color, jump_size)
+    for each in found:
+        jump(ax, each.after, each.start, each.end, medium)
+    return found
 
 
 MAPS_CODE = (model, simulate, steady)  # what the pattern maps depend on
