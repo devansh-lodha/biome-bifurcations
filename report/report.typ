@@ -5,31 +5,12 @@
 #import "/typst/diagram.typ": model-diagram
 #import "/typst/pictures.typ": drop-rows, loop, neighbors, patch, stability, store
 
-#let prm = numbers.parameters
-#let percent(x) = str(int(calc.round(x)))
-#let alone = numbers.grass_alone
-#let example = numbers.examples
-#let switched(name) = numbers.mechanisms.find(row => row.mechanism == name).features
 // How wide the desert edge's memory is without shade slowing drying.
 #let shrunk = {
   let edge = switched("shade slows drying").at("desert tipping")
   if edge.at(1) - edge.at(0) < 10 [a few millimeters] else [#rain(edge.at(0)) to #rain(edge.at(1)) millimeters]
 }
-// Rainfall written out for reading: rounded to 10 mm, thousands with a comma.
-#let rain(x) = {
-  let s = mm(x)
-  if s.len() > 3 { s.slice(0, s.len() - 3) + "," + s.slice(s.len() - 3) } else { s }
-}
 #let feature(name, i) = rain(numbers.features.at(name).at(i))
-// A whole number with its thousands marked by a comma.
-#let grouped(n) = {
-  let s = str(int(n))
-  if s.len() > 3 { s.slice(0, s.len() - 3) + "," + s.slice(s.len() - 3) } else { s }
-}
-// Of ten drops landing on the ground, how many soak in, for a soaking number I.
-#let soak(i) = 10 * i / (i + 1)
-#let bare-soak = int(calc.round(soak(prm.eps)))
-#let full-soak = int(calc.floor(soak(prm.eps + prm.beta)))
 
 #set document(title: "Why the same rain can grow grassland or forest", author: "Devansh Lodha")
 #set page(
@@ -40,6 +21,7 @@
 #set text(font: text-font, size: 11pt, fill: neutral("text"), lang: "en")
 #set par(justify: true, leading: 0.7em, spacing: 1.2em)
 #show math.equation: set text(font: math-font)
+#show raw: set text(font: code-font, size: 1.1em) // set small by default
 #set heading(numbering: "1.1")
 #show heading: set text(size: 11pt, weight: "bold")
 #show heading.where(level: 1): set text(size: 13pt)
@@ -431,7 +413,7 @@ more slowly than water and trees more slowly still, and fire needs fairly thick 
 behind it is switched off, and @sec:robust that the features do not hang on these exact values.
 
 #figure(
-  model-diagram(size: 8.5pt),
+  model-diagram(size: 8.5pt, wide: 1.4),
   placement: none,
   caption: [The whole model. Water flows from rain down to the plants, and trees and grass act
     on each other through shade and fire.],
@@ -571,41 +553,43 @@ balances death.
 
 Running the equations forward shows where the land settles from one start. To be sure of every
 rainfall we quote, we also find the steady states directly, as the points where all four rates
-are zero, at every millimeter of rain from 50 to 3,000 a year. With water at its balance, this
-leaves two equations in grass and trees, which root finders from SciPy solve. Unlike runs forward
-in time, this also finds the unstable states, such as the open circle in @fig:balance that
-divides bare ground from grassland. The stability of each state comes from the eigenvalues of the
-Jacobian, computed exactly. Patterns get one more test. At each even, stable state we ask
-whether a small ripple in space would grow, using the same Jacobian with the spreading terms
-included. The runs forward in time confirm it all, and a test checks that each slow sweep jumps
-exactly where the steady states say it should.
+are zero, at every millimeter of rain from #rain(numbers.scan_mm.at(0)) to
+#rain(numbers.scan_mm.at(1)) a year. With water at its balance, this leaves two equations in
+grass and trees, which root finders from SciPy solve. Unlike runs forward in time, this also
+finds the unstable states, such as the open circle in @fig:balance that divides bare ground from
+grassland. The stability of each state comes from the eigenvalues of the Jacobian, computed
+exactly. Patterns get one more test. At each even, stable state we ask whether a small ripple in
+space would grow, using the same Jacobian with the spreading terms included. The runs forward in
+time confirm it all, and a test checks that each slow sweep jumps exactly where the steady states
+say it should.
 
 == The rain experiment
 
 To see how the land depends on rain, we change the rain very slowly. Starting from bare ground, we
-raise the rain in steps of 1 to 2 millimeters a year, find the steady state at each step, and
+raise the rain in steps of #rain-steps millimeters a year, find the steady state at each step, and
 start each step from the previous one's state. Then we lower the rain the same way. If the land
 follows the same path down as up, rain alone decides what grows. If not, the land remembers its
 past.
 
 One addition is needed. In the equations, a plant that is absent stays absent, because every
 growth term is proportional to the plant itself. Real land always receives some seeds from
-elsewhere. So before each step, any plant that has died out is topped up to a trace, one
-ten-thousandth of full cover. This is part of the experiment, not of the equations. The trace is
+elsewhere. So before each step, any plant that has died out is topped up to a trace, 1 part
+in~#seed-share of full cover. This is part of the experiment, not of the equations. The trace is
 too small to change any state where plants already grow. It only lets a plant return where it
 can grow from very little.
 
 == The pattern experiment
 
-For patterns, we solve the equations with spreading on a square of 128 by 128 patches, 1,100 units
-of length across, with each edge joined to the opposite one so that the square has no borders.
-Rain is held fixed. Every patch starts at the even steady state of a single patch at that
-rainfall, and its grass is then nudged up or down by about 1 percent at random, since real land is
-never perfectly even. The equations are then solved for 30,000 units of time. Well before then,
-the average amount of grass is steady and the kind of pattern no longer changes, though single
+For patterns, we solve the equations with spreading on a square of #example.maps_patches by
+#example.maps_patches patches, #grouped(example.maps_length) units of length across, with each
+edge joined to the opposite one so that the square has no borders. Rain is held fixed. Every
+patch starts at the even steady state of a single patch at that rainfall, and its grass is then
+nudged up or down by about #unevenness percent at random, since real land is never perfectly
+even. The equations are then solved for #map-time units of time. Well before then, the average
+amount of grass is steady and the kind of pattern no longer changes, though single
 spots and stripes still drift slowly. Run twice as long, the maps look much the same. For this we
 use our own solver. It computes the spreading between patches with fast Fourier transforms from
-SciPy, which are exact on a grid with joined edges, and takes time steps of 0.05.
+SciPy, which are exact on a grid with joined edges, and takes time steps of #example.maps_time_step.
 
 == One number from the data
 
@@ -674,10 +658,10 @@ Why a jump, and not a gradual rise? @fig:balance plots, for each amount of grass
 grows minus how fast it dies, with soil water at its balance level. Where the curve is above zero,
 grass increases. Below zero it decreases, and where it crosses zero, grass stays put.
 
-At 300 millimeters, the curve is above zero from bare ground all the way up to established grass.
-Once a few seeds can grow at all, nothing stops them until the grass is established. That is the
-jump.
-At 260
+At #rain(example.balance_rain_mm.at(1)) millimeters, the curve is above zero from bare ground all
+the way up to established grass. Once a few seeds can grow at all, nothing stops them until the
+grass is established. That is the jump.
+At #rain(example.balance_rain_mm.at(0))
 millimeters, the curve starts below zero, so a few seeds die out, but it rises above zero once
 there is a little more grass. Thin grass shrinks back to bare ground, while more grass grows to
 the established state and keeps itself there. The open circle marks the dividing line between the two,
@@ -800,7 +784,7 @@ it (@fig:sequence). From dry to wet, it goes like this.
 == Patterns <sec:patterns>
 
 With spreading switched on, grass at the desert edge does not stay even (@fig:maps). Between about
-#feature("patterns", 0) and #feature("patterns", 1) millimeters a year, the 1 percent unevenness
+#feature("patterns", 0) and #feature("patterns", 1) millimeters a year, the #unevenness percent unevenness
 grows into regular patterns, with spots at the drier end, a maze in the middle, and gaps at the
 wetter end. It is the soaking loop again, working sideways. Where grass is a little denser, more rain
 soaks in, while the bare ground around it sheds rain, and that water flows toward the grass. The
@@ -810,10 +794,11 @@ differences grow into a regular pattern of grass and bare ground.
 #figure(
   image(figure-file("report", "maps")),
   caption: [Where neighboring patches share water, grass arranges itself into spots and mazes.
-    Each map is a square of 128 by 128 patches at a fixed rainfall, started from even grass with
-    1 percent random unevenness, and shown after 30,000 units of time, when the kind of pattern
-    no longer changes. Darker means more grass. The bar is 200 units of length, where one unit is
-    about how far plants spread by seed in one unit of time.],
+    Each map is a square of #example.maps_patches by #example.maps_patches patches at a fixed
+    rainfall, started from even grass with #unevenness percent random unevenness, and shown after
+    #map-time units of time, when the kind of pattern no longer changes. Darker means more grass.
+    The bar is #int(example.maps_scale_bar) units of length, where one unit is about how far
+    plants spread by seed in one unit of time.],
 ) <fig:maps>
 
 == What each fact contributes <sec:facts>

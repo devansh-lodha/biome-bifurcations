@@ -90,11 +90,12 @@
   box(stack(dir: ttb, spacing: gap, ..range(rows).map(row)))
 }
 
-// Rows of drops with a label before each: (label, total, filled).
-#let drop-rows(size: 9pt, drop: 0.34cm, ..rows) = grid(
+// Groups of drops with a label before each: (label, total, filled). The gap between groups is
+// wider than the one between a group's own rows, so each group reads as one.
+#let drop-rows(size: 9pt, drop: 0.34cm, gap: 0.4cm, ..rows) = grid(
   columns: (auto, auto),
   column-gutter: 0.5cm,
-  row-gutter: 0.4cm,
+  row-gutter: gap,
   align: (right + horizon, left + horizon),
   ..rows.pos().map(r => (text(size: size, fill: neutral("label"), r.at(0)), drops(r.at(1), r.at(2), size: drop))).flatten(),
 )
@@ -115,7 +116,8 @@
 
 // Neighbors share water: a wetter patch sends water to each of its four neighbors, in proportion
 // to the difference between them. With `alike`, every patch holds the same water, so each pair
-// trades equal flows both ways and nothing changes; the caption says so, so no label is drawn.
+// trades equal flows both ways and nothing changes. The one we follow is outlined, and the
+// caption says the rest, so no label is drawn.
 #let neighbors(unit: 1cm, size: 9pt, alike: false) = canvas(length: unit, {
   import draw: *
   for i in range(3) {
@@ -131,6 +133,9 @@
   }
   let flow = role("water", "ink")
   let arrow = (stroke: 1.4pt + flow, mark: (end: ">", fill: flow))
+  if alike {
+    rect((1, 1), (2, 2), fill: none, stroke: 1.8pt + role("water", "mark"))
+  }
   for (dx, dy) in ((1, 0), (-1, 0), (0, 1), (0, -1)) {
     if alike {
       // A pair of equal flows across each shared edge, one each way, side by side.
@@ -148,8 +153,9 @@
 })
 
 // The rain experiment: rain raised in small steps, the land settling at each one (a point in the
-// middle of each step, on the level it belongs to), then lowered the same way.
-#let staircase(unit: 1cm, size: 9pt, steps: 5) = canvas(length: unit, {
+// middle of each step, on the level it belongs to), then lowered the same way. `rise` says how
+// much each step adds.
+#let staircase(rise, unit: 1cm, size: 9pt, steps: 5) = canvas(length: unit, {
   import draw: *
   let water = role("water", "mark")
   let axis = (stroke: 0.9pt + neutral("axis"), mark: (end: ">", fill: neutral("axis")))
@@ -176,7 +182,7 @@
     circle(at, radius: 0.13, fill: neutral("text"), stroke: none)
   }
   // Each half named above its own steps.
-  content(((steps + 0.5) * tread / 2, top + 0.85), pill([raise it 1 to 2 mm a step], name: "water", size: size))
+  content(((steps + 0.5) * tread / 2, top + 0.85), pill([raise it #rise a step], name: "water", size: size))
   content((right - (steps + 0.5) * tread / 2, top + 0.85), pill([then lower it the same way], name: "water", size: size))
 })
 
@@ -217,9 +223,10 @@
   rect((0, 0), (3, 0.7), fill: role("soil", "wash"), stroke: none)
   rect((3, 0), (5.4, 0.7), fill: role("grass", "wash"), stroke: none)
   rect((5.4, 0), (8.4, 0.7), fill: role("soil", "wash"), stroke: none)
-  content((1.5, 0.35), text(size: size, fill: role("soil", "ink"))[bare])
-  content((4.2, 0.35), text(size: size, fill: role("grass", "ink"))[grass])
-  content((6.9, 0.35), text(size: size, fill: role("soil", "ink"))[bare])
+  // Set on one baseline: centered by their boxes, words with a descender would sit higher.
+  content((1.5, 0.35), anchor: "mid", text(size: size, fill: role("soil", "ink"))[bare])
+  content((4.2, 0.35), anchor: "mid", text(size: size, fill: role("grass", "ink"))[grass])
+  content((6.9, 0.35), anchor: "mid", text(size: size, fill: role("soil", "ink"))[bare])
   for x in (0.6, 1.5, 2.4, 3.6, 4.8, 6.0, 6.9, 7.8) {
     line((x, 2.0), (x, 1.25), stroke: 1.1pt + water, mark: (end: ">", fill: water))
   }

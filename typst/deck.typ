@@ -3,7 +3,7 @@
 // picture, or an equation, with at most a short caption beneath. There are no boxes or bands:
 // grouping comes from space and type, and color appears only where it carries a meaning.
 
-#import "style.typ": math-font, neutral, text-font
+#import "style.typ": code-font, math-font, neutral, text-font
 
 #let ink = neutral("text")
 #let quiet = neutral("label")
@@ -32,6 +32,9 @@
   set table(stroke: none, inset: (x: 11pt, y: 8pt))
   show table.cell.where(y: 0): set text(weight: "bold")
   show math.equation: set text(font: math-font)
+  show raw: set text(font: code-font, size: 1.1em) // set small by default
+  show heading: set text(size: sizes.headline, weight: "bold")
+  show heading: it => it.body
   show math.equation.where(block: true): set text(size: 36pt)
   body
 }
@@ -66,7 +69,8 @@
   block(width: hi + 1pt, body)
 })
 
-// A short caption under the evidence: the detail that lets the slide stand on its own.
+// A short caption under the evidence: the detail that lets the slide stand on its own. Where
+// data are shown, their source goes below it, smaller.
 #let caption-text(body) = balanced(frac: 82%, text(size: sizes.caption, fill: quiet, body))
 
 // The words of a piece of content, for messages.
@@ -77,20 +81,24 @@
 // A content slide: the headline on top, then the evidence and its caption, centered in the space
 // left. The evidence must fit whole: one too tall or too wide for its slide stops the build, naming
 // the slide. Width is measured in unbounded space, so a picture that runs off the page is caught.
-#let slide(title: none, caption: none, body) = page(
+// Each headline is a heading, so PDF readers list them all as an outline to jump through.
+#let slide(title: none, caption: none, source: none, body) = page(
   footer: align(right, page-number),
   footer-descent: 0.3cm,
   grid(
     columns: (1fr,),
     rows: (auto, 1fr),
     row-gutter: 0.75cm,
-    balanced-left(frac: 92%, text(size: sizes.headline, weight: "bold", fill: ink, title)),
+    balanced-left(frac: 92%, heading(title)),
     layout(room => {
       let evidence = pad(bottom: 0.25cm, {
         body
         if caption != none {
           v(0.45cm)
           caption-text(caption)
+        }
+        if source != none {
+          block(above: 0.35cm, text(size: sizes.small, fill: quiet, source))
         }
       })
       let need = measure(evidence, width: room.width).height
